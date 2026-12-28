@@ -16,6 +16,7 @@ from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from common import set_seed
+from plots import confusion_png
 from tracking import run_tags, setup_mlflow
 
 # Fixed settings of this single experiment.
@@ -74,6 +75,10 @@ def main(cfg):
         metrics = {"accuracy": accuracy_score(actual, predicted),
                    "macro_f1": f1_score(actual, predicted, average="macro")}
         mlflow.log_metrics(metrics)
+        confusion_png([labels[i] for i in actual],      # true topic names
+                      [labels[i] for i in predicted],   # predicted topic names
+                      labels, "bert", "confusion_bert.png")
+        mlflow.log_artifact("confusion_bert.png")       # attach to the run
         print(metrics)
 
 
