@@ -37,5 +37,5 @@ for name in sys.argv[1:] or EXPERIMENTS:
     try:
         run("dvc", "exp", "run", "--name", name, *changes)
     finally:
-        run("git", "checkout", "--", ".")     # restore conf, dvc.lock and reports
+        run("git", "restore", "--staged", "--worktree", ".")   # undo conf, dvc.lock, reports
         run("dvc", "checkout", "--quiet")     # restore data and models
