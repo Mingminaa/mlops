@@ -1,15 +1,15 @@
 {
-  "best_accuracy": 0.981203,
+  "best_accuracy": 0.986842,
   "logreg": {
-    "accuracy": 0.981203,
-    "macro_f1": 0.980157
+    "accuracy": 0.986842,
+    "macro_f1": 0.986194
   },
   "lstm": {
-    "accuracy": 0.932331,
-    "macro_f1": 0.930631
+    "accuracy": 0.958647,
+    "macro_f1": 0.959093
   },
   "naive_bayes": {
-    "accuracy": 0.941729,
-    "macro_f1": 0.938153
+    "accuracy": 0.979323,
+    "macro_f1": 0.978328
   }
 }

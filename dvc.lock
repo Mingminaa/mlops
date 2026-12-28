@@ -286,7 +286,7 @@ stages:
           - tech
         seed: 42
       conf/model/logreg.yaml:
-        C: 2.0
+        C: 10.0
         data: classic
         max_iter: 1000
         name: logreg
@@ -294,8 +294,8 @@ stages:
     outs:
     - path: models/logreg
       hash: md5
-      md5: 2c8e585bfa777f52fca66d7583bd50bf.dir
-      size: 8646226
+      md5: ade935f562d91f72f43ecf39e3fa7f35.dir
+      size: 8640543
       nfiles: 1
   train@naive_bayes:
     cmd: python src/train.py model=naive_bayes save_to_pipeline=true
@@ -350,15 +350,15 @@ stages:
           - tech
         seed: 42
       conf/model/naive_bayes.yaml:
-        alpha: 1.0
+        alpha: 0.1
         data: classic
         name: naive_bayes
         type: sklearn
     outs:
     - path: models/naive_bayes
       hash: md5
-      md5: 3ddfc825015d86afa48fa879f6bb2439.dir
-      size: 6600604
+      md5: 5b9a0e7056d8df6fcdc63c380da4986a.dir
+      size: 6646943
       nfiles: 1
   train@lstm:
     cmd: python src/train.py model=lstm save_to_pipeline=true
@@ -425,14 +425,14 @@ stages:
         recurrent_dropout: 0.0
         spatial_dropout: 0.3
         type: keras
-        units: 64
+        units: 32
         val_size: 0.15
         vocab_size: 10000
     outs:
     - path: models/lstm
       hash: md5
-      md5: ab7f71fd8c5ace301bd80713e526887c.dir
-      size: 8825089
+      md5: 99060c978d8b60b7675e009215c067b8.dir
+      size: 8281344
       nfiles: 2
   evaluate:
     cmd: python src/evaluate.py
@@ -453,18 +453,18 @@ stages:
       size: 4832193
     - path: models/logreg
       hash: md5
-      md5: 2c8e585bfa777f52fca66d7583bd50bf.dir
-      size: 8646226
+      md5: ade935f562d91f72f43ecf39e3fa7f35.dir
+      size: 8640543
       nfiles: 1
     - path: models/lstm
       hash: md5
-      md5: ab7f71fd8c5ace301bd80713e526887c.dir
-      size: 8825089
+      md5: 99060c978d8b60b7675e009215c067b8.dir
+      size: 8281344
       nfiles: 2
     - path: models/naive_bayes
       hash: md5
-      md5: 3ddfc825015d86afa48fa879f6bb2439.dir
-      size: 6600604
+      md5: 5b9a0e7056d8df6fcdc63c380da4986a.dir
+      size: 6646943
       nfiles: 1
     - path: src/common.py
       hash: md5
@@ -504,35 +504,35 @@ stages:
     outs:
     - path: reports/errors.csv
       hash: md5
-      md5: 181937571840001bd1e2fc07af121e14
-      size: 25450
+      md5: 6fad9f8fee984d2b87604809d932c8d4
+      size: 13205
     - path: reports/figures
       hash: md5
-      md5: a02cb84b7fc53d7fa5332179b148b7a0.dir
-      size: 993865
+      md5: f67f5c0aaf43c7a2e48abf250dd142d9.dir
+      size: 992970
       nfiles: 8
     - path: reports/metrics.json
       hash: md5
-      md5: e2155e987ff8826808a500beb5cc9ad3
+      md5: b632c56f0e5f89af4fdb8f45ee27606f
       size: 245
     - path: reports/predictions/logreg.csv
       hash: md5
-      md5: afb56fda5bb68dabbb41cb2ce5b6c94f
-      size: 8929
+      md5: fb8a7de281e157addabb49a1259c70b2
+      size: 8915
     - path: reports/predictions/lstm.csv
       hash: md5
-      md5: f9d97672329ff71ca479ab35a2772070
-      size: 8905
+      md5: d371580a8f449559262a5e249d1b2bee
+      size: 8910
     - path: reports/predictions/naive_bayes.csv
       hash: md5
-      md5: 3ab4f2a5a8c62fc9ae8e3b0d2bce7d2b
-      size: 8909
+      md5: e55a6e7962a4e32b880ea9be4fffc8f6
+      size: 8914
   quality_gate:
     cmd: python src/quality_gate.py
     deps:
     - path: reports/metrics.json
       hash: md5
-      md5: e2155e987ff8826808a500beb5cc9ad3
+      md5: b632c56f0e5f89af4fdb8f45ee27606f
       size: 245
     - path: src/quality_gate.py
       hash: md5
@@ -545,5 +545,5 @@ stages:
     outs:
     - path: reports/quality_gate.json
       hash: md5
-      md5: 190ba341e872f027b2b04f136d85c224
+      md5: d5c5a284eb3bf6dba1d0f9522db4d894
       size: 71
