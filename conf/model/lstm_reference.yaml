@@ -1,0 +1,18 @@
+# Hyperparameters of the original Main_DL.py. Very slow without a GPU.
+# Run with:  python src/train.py model=lstm_reference
+name: lstm_reference
+type: keras
+data: lstm
+vocab_size: 15000
+max_len: 768
+emb_dim: 256
+units: 300
+dense_units: 64
+spatial_dropout: 0.8
+dropout: 0.5
+recurrent_dropout: 0.5
+learning_rate: 0.001
+batch_size: 50
+epochs: 25
+patience: 10
+val_size: 0.15

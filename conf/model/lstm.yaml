@@ -1,0 +1,17 @@
+# Reduced LSTM that trains in a few minutes on one CPU core.
+name: lstm
+type: keras
+data: lstm
+vocab_size: 10000     # number of distinct words the network knows
+max_len: 200          # number of words read per article
+emb_dim: 64           # size of each word vector
+units: 64             # memory size of the LSTM in each direction
+dense_units: 64
+spatial_dropout: 0.3  # dropout randomly disables values to limit overfitting
+dropout: 0.3
+recurrent_dropout: 0.0
+learning_rate: 0.002
+batch_size: 32
+epochs: 10
+patience: 3           # stop after this many epochs without improvement
+val_size: 0.15        # part of the TRAIN set used to watch training

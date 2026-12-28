@@ -1,0 +1,48 @@
+# Main Hydra configuration. Every value used by the code comes from conf/.
+# "defaults" tells Hydra which file to load from each configuration group.
+defaults:
+  - preprocessing: classic    # conf/preprocessing/classic.yaml
+  - features: tfidf           # conf/features/tfidf.yaml
+  - model: logreg             # conf/model/logreg.yaml
+  - _self_                    # the values below are applied last
+
+seed: 42                      # fixes all random choices so results repeat
+test_size: 0.25               # share of articles kept for the final test
+cv_folds: 5                   # cross validation folds (classical models)
+save_to_pipeline: false       # dvc.yaml sets true, manual runs never overwrite models/
+
+data:
+  raw: data/raw/bbc-text.csv
+  dvc_file: data/raw/bbc-text.csv.dvc   # holds the hash of the data
+  text_column: text
+  label_column: category
+  labels: [business, entertainment, politics, sport, tech]
+
+paths:
+  prepared: data/prepared
+  features: data/features
+  models: models
+  reports: reports
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000   # the local MLflow server
+  fallback_uri: sqlite:///mlflow.db     # used when the server is not reachable
+  experiment: bbc-document-classification
+  timeout_seconds: 2
+
+quality_gate:
+  # Both classical references are about 0.95 or more. The margin below
+  # tolerates small changes while still catching a broken pipeline.
+  min_accuracy: 0.95
+
+wordcloud:
+  max_words: 150
+
+hydra:
+  job:
+    chdir: false              # stay in the project folder while running
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}-${model.name}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}

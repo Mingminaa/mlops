@@ -1,0 +1,7 @@
+# Text cleaning for the classical models (same rules as Main_ML.py).
+name: classic
+method: lemmatize        # lemmatize | stem | none
+remove_stopwords: true   # drop very common words such as "the"
+keep_digits: true        # keep numbers
+min_word_length: 2
+keep_words: [my, "haven't", "aren't", can, "no", why, through, herself, she, he, himself, you, "you're", myself, not, here, some, do, does, did, will, "don't", "doesn't", "didn't", "won't", should, "should've", "couldn't", "mightn't", "mustn't", "shouldn't", "hadn't", "wasn't", "wouldn't"]
