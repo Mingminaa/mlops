@@ -1,0 +1,17 @@
+# Data, models and MLflow files never go into Git
+/data/raw/*.csv
+/data/prepared/
+/data/features/
+/models/
+mlflow.db
+mlruns/
+mlartifacts/
+# Run folders of Hydra
+outputs/
+multirun/
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
