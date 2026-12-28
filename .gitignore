@@ -15,3 +15,7 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+bert.db
+*.zip
+results/
