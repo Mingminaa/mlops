@@ -1,5 +1,5 @@
 name: logreg
 type: sklearn
 data: classic         # which prepared dataset this model reads
-C: 2.0                # higher C means weaker regularisation
+C: 10.0               # chosen by cross validation (reference script used 2)
 max_iter: 1000
