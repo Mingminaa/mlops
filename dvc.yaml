@@ -1,0 +1,126 @@
+# The DVC pipeline. For each stage:
+#   cmd    the command to run
+#   deps   files that, if changed, make the stage run again
+#   params Hydra files (or keys) that do the same
+#   outs   files the stage produces, stored by DVC
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - data/raw/bbc-text.csv
+      - src/validate.py
+      - src/common.py
+    params:
+      - conf/config.yaml:
+          - data
+    outs:
+      - reports/validation_report.json:
+          cache: false
+
+  prepare:
+    foreach: [classic, lstm]
+    do:
+      cmd: python src/prepare.py preprocessing=${item}
+      deps:
+        - data/raw/bbc-text.csv
+        - reports/validation_report.json
+        - src/prepare.py
+        - src/text.py
+        - src/common.py
+      params:
+        - conf/config.yaml:
+            - seed
+            - test_size
+            - data
+        - conf/preprocessing/${item}.yaml:
+      outs:
+        - data/prepared/${item}
+
+  features:
+    cmd: python src/features.py
+    deps:
+      - data/prepared/classic
+      - src/features.py
+      - src/common.py
+    params:
+      - conf/features/tfidf.yaml:
+    outs:
+      - data/features
+
+  train:
+    foreach:
+      logreg:
+        inputs: [data/prepared/classic, data/features]
+      naive_bayes:
+        inputs: [data/prepared/classic, data/features]
+      lstm:
+        inputs: [data/prepared/lstm, src/lstm.py]
+    do:
+      cmd: python src/train.py model=${key} save_to_pipeline=true
+      deps:
+        - ${item.inputs[0]}
+        - ${item.inputs[1]}
+        - src/train.py
+        - src/features.py
+        - src/model_io.py
+        - src/plots.py
+        - src/tracking.py
+        - src/common.py
+      params:
+        - conf/config.yaml:
+            - seed
+            - cv_folds
+            - data
+        - conf/model/${key}.yaml:
+      outs:
+        - models/${key}
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - data/raw/bbc-text.csv
+      - data/prepared/classic
+      - data/prepared/lstm
+      - models/logreg
+      - models/naive_bayes
+      - models/lstm
+      - src/evaluate.py
+      - src/model_io.py
+      - src/plots.py
+      - src/lstm.py
+      - src/common.py
+    params:
+      - conf/config.yaml:
+          - data
+          - wordcloud
+    outs:
+      - reports/figures
+      - reports/errors.csv
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/predictions/logreg.csv:
+          template: confusion
+          x: predicted
+          y: actual
+      - reports/predictions/naive_bayes.csv:
+          template: confusion
+          x: predicted
+          y: actual
+      - reports/predictions/lstm.csv:
+          template: confusion
+          x: predicted
+          y: actual
+
+  quality_gate:
+    cmd: python src/quality_gate.py
+    deps:
+      - reports/metrics.json
+      - src/quality_gate.py
+    params:
+      - conf/config.yaml:
+          - quality_gate
+    outs:
+      - reports/quality_gate.json:
+          cache: false
