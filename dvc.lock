@@ -1,0 +1,549 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: 727f3512a65fee101f1f52c78ad64345
+      size: 5059719
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/validate.py
+      hash: md5
+      md5: 0dcc759970744f333a7b0ffe4c30f09a
+      size: 1519
+    params:
+      conf/config.yaml:
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+    outs:
+    - path: reports/validation_report.json
+      hash: md5
+      md5: b8ee48d02d066696968e141a546bfd74
+      size: 54
+  prepare@classic:
+    cmd: python src/prepare.py preprocessing=classic
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: 727f3512a65fee101f1f52c78ad64345
+      size: 5059719
+    - path: reports/validation_report.json
+      hash: md5
+      md5: b8ee48d02d066696968e141a546bfd74
+      size: 54
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/prepare.py
+      hash: md5
+      md5: e859c9ed731d2270b0091ac912e413db
+      size: 1733
+    - path: src/text.py
+      hash: md5
+      md5: c5744247adabe4eff98eb766ebbd820b
+      size: 1718
+    params:
+      conf/config.yaml:
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        seed: 42
+        test_size: 0.25
+      conf/preprocessing/classic.yaml:
+        keep_digits: true
+        keep_words:
+        - my
+        - haven't
+        - aren't
+        - can
+        - no
+        - why
+        - through
+        - herself
+        - she
+        - he
+        - himself
+        - you
+        - you're
+        - myself
+        - not
+        - here
+        - some
+        - do
+        - does
+        - did
+        - will
+        - don't
+        - doesn't
+        - didn't
+        - won't
+        - should
+        - should've
+        - couldn't
+        - mightn't
+        - mustn't
+        - shouldn't
+        - hadn't
+        - wasn't
+        - wouldn't
+        method: lemmatize
+        min_word_length: 2
+        name: classic
+        remove_stopwords: true
+    outs:
+    - path: data/prepared/classic
+      hash: md5
+      md5: e2884def8367248f6568c6ecb3e27d02.dir
+      size: 3552215
+      nfiles: 3
+  prepare@lstm:
+    cmd: python src/prepare.py preprocessing=lstm
+    deps:
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: 727f3512a65fee101f1f52c78ad64345
+      size: 5059719
+    - path: reports/validation_report.json
+      hash: md5
+      md5: b8ee48d02d066696968e141a546bfd74
+      size: 54
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/prepare.py
+      hash: md5
+      md5: e859c9ed731d2270b0091ac912e413db
+      size: 1733
+    - path: src/text.py
+      hash: md5
+      md5: c5744247adabe4eff98eb766ebbd820b
+      size: 1718
+    params:
+      conf/config.yaml:
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        seed: 42
+        test_size: 0.25
+      conf/preprocessing/lstm.yaml:
+        keep_digits: false
+        keep_words:
+        - my
+        - haven't
+        - aren't
+        - can
+        - no
+        - why
+        - through
+        - herself
+        - she
+        - he
+        - himself
+        - you
+        - you're
+        - myself
+        - not
+        - here
+        - some
+        - do
+        - does
+        - did
+        - will
+        - don't
+        - doesn't
+        - didn't
+        - won't
+        - should
+        - should've
+        - couldn't
+        - mightn't
+        - mustn't
+        - shouldn't
+        - hadn't
+        - wasn't
+        - wouldn't
+        method: stem
+        min_word_length: 1
+        name: lstm
+        remove_stopwords: true
+    outs:
+    - path: data/prepared/lstm
+      hash: md5
+      md5: 835fe6dd65994ec741c2f0eb6bb86bf8.dir
+      size: 3157208
+      nfiles: 3
+  features:
+    cmd: python src/features.py
+    deps:
+    - path: data/prepared/classic
+      hash: md5
+      md5: e2884def8367248f6568c6ecb3e27d02.dir
+      size: 3552215
+      nfiles: 3
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/features.py
+      hash: md5
+      md5: 4395229ea4350c84b9dc069fdbf4ce26
+      size: 1868
+    params:
+      conf/features/tfidf.yaml:
+        max_features:
+        min_df: 1
+        ngram_max: 2
+        ngram_min: 1
+        norm: l2
+        sublinear_tf: true
+    outs:
+    - path: data/features
+      hash: md5
+      md5: 96717ea88941f9d62beb5fa393d6dca0.dir
+      size: 12448105
+      nfiles: 5
+  train@logreg:
+    cmd: python src/train.py model=logreg save_to_pipeline=true
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 96717ea88941f9d62beb5fa393d6dca0.dir
+      size: 12448105
+      nfiles: 5
+    - path: data/prepared/classic
+      hash: md5
+      md5: e2884def8367248f6568c6ecb3e27d02.dir
+      size: 3552215
+      nfiles: 3
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/features.py
+      hash: md5
+      md5: 4395229ea4350c84b9dc069fdbf4ce26
+      size: 1868
+    - path: src/model_io.py
+      hash: md5
+      md5: 7c211a8249d12f4ea821c73466d61596
+      size: 778
+    - path: src/plots.py
+      hash: md5
+      md5: 517682ea20a520be45948be07bf58791
+      size: 1354
+    - path: src/tracking.py
+      hash: md5
+      md5: 573ecea673c341ca35836ca53b81a9f4
+      size: 1951
+    - path: src/train.py
+      hash: md5
+      md5: 387413294c60d42e3fa903f08b96d990
+      size: 5864
+    params:
+      conf/config.yaml:
+        cv_folds: 5
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        seed: 42
+      conf/model/logreg.yaml:
+        C: 2.0
+        data: classic
+        max_iter: 1000
+        name: logreg
+        type: sklearn
+    outs:
+    - path: models/logreg
+      hash: md5
+      md5: bc60f7ccaee8556b663de14604acf947.dir
+      size: 8608329
+      nfiles: 1
+  train@naive_bayes:
+    cmd: python src/train.py model=naive_bayes save_to_pipeline=true
+    deps:
+    - path: data/features
+      hash: md5
+      md5: 96717ea88941f9d62beb5fa393d6dca0.dir
+      size: 12448105
+      nfiles: 5
+    - path: data/prepared/classic
+      hash: md5
+      md5: e2884def8367248f6568c6ecb3e27d02.dir
+      size: 3552215
+      nfiles: 3
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/features.py
+      hash: md5
+      md5: 4395229ea4350c84b9dc069fdbf4ce26
+      size: 1868
+    - path: src/model_io.py
+      hash: md5
+      md5: 7c211a8249d12f4ea821c73466d61596
+      size: 778
+    - path: src/plots.py
+      hash: md5
+      md5: 517682ea20a520be45948be07bf58791
+      size: 1354
+    - path: src/tracking.py
+      hash: md5
+      md5: 573ecea673c341ca35836ca53b81a9f4
+      size: 1951
+    - path: src/train.py
+      hash: md5
+      md5: 387413294c60d42e3fa903f08b96d990
+      size: 5864
+    params:
+      conf/config.yaml:
+        cv_folds: 5
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        seed: 42
+      conf/model/naive_bayes.yaml:
+        alpha: 1.0
+        data: classic
+        name: naive_bayes
+        type: sklearn
+    outs:
+    - path: models/naive_bayes
+      hash: md5
+      md5: 294c9807f42f05f864ce3c15f3b05341.dir
+      size: 6573059
+      nfiles: 1
+  train@lstm:
+    cmd: python src/train.py model=lstm save_to_pipeline=true
+    deps:
+    - path: data/prepared/lstm
+      hash: md5
+      md5: 835fe6dd65994ec741c2f0eb6bb86bf8.dir
+      size: 3157208
+      nfiles: 3
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/features.py
+      hash: md5
+      md5: 4395229ea4350c84b9dc069fdbf4ce26
+      size: 1868
+    - path: src/lstm.py
+      hash: md5
+      md5: 039c68f1be5320aace7916376889ca4b
+      size: 2882
+    - path: src/model_io.py
+      hash: md5
+      md5: 7c211a8249d12f4ea821c73466d61596
+      size: 778
+    - path: src/plots.py
+      hash: md5
+      md5: 517682ea20a520be45948be07bf58791
+      size: 1354
+    - path: src/tracking.py
+      hash: md5
+      md5: 573ecea673c341ca35836ca53b81a9f4
+      size: 1951
+    - path: src/train.py
+      hash: md5
+      md5: 387413294c60d42e3fa903f08b96d990
+      size: 5864
+    params:
+      conf/config.yaml:
+        cv_folds: 5
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        seed: 42
+      conf/model/lstm.yaml:
+        batch_size: 32
+        data: lstm
+        dense_units: 64
+        dropout: 0.3
+        emb_dim: 64
+        epochs: 10
+        learning_rate: 0.002
+        max_len: 200
+        name: lstm
+        patience: 3
+        recurrent_dropout: 0.0
+        spatial_dropout: 0.3
+        type: keras
+        units: 64
+        val_size: 0.15
+        vocab_size: 10000
+    outs:
+    - path: models/lstm
+      hash: md5
+      md5: ef20ba5ef09209796939ab06c42d29b4.dir
+      size: 8825267
+      nfiles: 2
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/prepared/classic
+      hash: md5
+      md5: e2884def8367248f6568c6ecb3e27d02.dir
+      size: 3552215
+      nfiles: 3
+    - path: data/prepared/lstm
+      hash: md5
+      md5: 835fe6dd65994ec741c2f0eb6bb86bf8.dir
+      size: 3157208
+      nfiles: 3
+    - path: data/raw/bbc-text.csv
+      hash: md5
+      md5: 727f3512a65fee101f1f52c78ad64345
+      size: 5059719
+    - path: models/logreg
+      hash: md5
+      md5: bc60f7ccaee8556b663de14604acf947.dir
+      size: 8608329
+      nfiles: 1
+    - path: models/lstm
+      hash: md5
+      md5: ef20ba5ef09209796939ab06c42d29b4.dir
+      size: 8825267
+      nfiles: 2
+    - path: models/naive_bayes
+      hash: md5
+      md5: 294c9807f42f05f864ce3c15f3b05341.dir
+      size: 6573059
+      nfiles: 1
+    - path: src/common.py
+      hash: md5
+      md5: 07298cd717230587abb093a90c6ddd2e
+      size: 1038
+    - path: src/evaluate.py
+      hash: md5
+      md5: 5f4370108cac469cf505f05004d83c92
+      size: 2237
+    - path: src/lstm.py
+      hash: md5
+      md5: 039c68f1be5320aace7916376889ca4b
+      size: 2882
+    - path: src/model_io.py
+      hash: md5
+      md5: 7c211a8249d12f4ea821c73466d61596
+      size: 778
+    - path: src/plots.py
+      hash: md5
+      md5: 517682ea20a520be45948be07bf58791
+      size: 1354
+    params:
+      conf/config.yaml:
+        data:
+          raw: data/raw/bbc-text.csv
+          dvc_file: data/raw/bbc-text.csv.dvc
+          text_column: text
+          label_column: category
+          labels:
+          - business
+          - entertainment
+          - politics
+          - sport
+          - tech
+        wordcloud:
+          max_words: 150
+    outs:
+    - path: reports/errors.csv
+      hash: md5
+      md5: 060bd0fa2d3a69aa83dc4da3cb7b9427
+      size: 25557
+    - path: reports/figures
+      hash: md5
+      md5: 33336f10a215b00abff3c6533a8f764e.dir
+      size: 1006325
+      nfiles: 8
+    - path: reports/metrics.json
+      hash: md5
+      md5: d2cba3ae5faec5cafdceb42c862b5d7c
+      size: 244
+    - path: reports/predictions/logreg.csv
+      hash: md5
+      md5: 8bc6fe0e049489dacf43decd496ab214
+      size: 9411
+    - path: reports/predictions/lstm.csv
+      hash: md5
+      md5: 0affc4f6a8de686c6fb47d9d36b8eab1
+      size: 9478
+    - path: reports/predictions/naive_bayes.csv
+      hash: md5
+      md5: b642e0e2ca21e67f5ba198c2d212e8b3
+      size: 9361
+  quality_gate:
+    cmd: python src/quality_gate.py
+    deps:
+    - path: reports/metrics.json
+      hash: md5
+      md5: d2cba3ae5faec5cafdceb42c862b5d7c
+      size: 244
+    - path: src/quality_gate.py
+      hash: md5
+      md5: c80555c0dad6db8e1730a37eefda82dc
+      size: 719
+    params:
+      conf/config.yaml:
+        quality_gate:
+          min_accuracy: 0.95
+    outs:
+    - path: reports/quality_gate.json
+      hash: md5
+      md5: 35172501ccf79c1b999358d90840780f
+      size: 71
