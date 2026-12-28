@@ -1,0 +1,3 @@
+# Only for src/train_bert.py (not needed by the pipeline)
+torch==2.13.0
+transformers==5.20.0
