@@ -110,3 +110,10 @@ Commit or restore your changes before switching versions or running experiments.
   from the exam in advance.
 * **Why remove duplicates?** The same article could be in train and test.
 * **Why is BERT outside the pipeline?** It needs a GPU and a large download.
+
+## 9. If an experiment is interrupted
+
+`dvc exp run` moves Git away from your branch while it works. If you stop it
+half way, run `git status`. If it reports a detached HEAD, first make sure you
+have no work of your own to keep, then run `git restore --staged --worktree .`,
+`git switch main` and `dvc checkout`.
