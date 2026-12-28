@@ -5,8 +5,8 @@
     "macro_f1": 0.986194
   },
   "lstm": {
-    "accuracy": 0.954887,
-    "macro_f1": 0.954457
+    "accuracy": 0.958647,
+    "macro_f1": 0.959093
   },
   "naive_bayes": {
     "accuracy": 0.979323,
