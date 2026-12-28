@@ -11,13 +11,13 @@ import sys
 EXPERIMENTS = {
     # name: parameter changes, written as file:key=value
     "logreg-c05": ["conf/model/logreg.yaml:C=0.5"],
-    "logreg-c10": ["conf/model/logreg.yaml:C=10.0"],
-    "nb-alpha01": ["conf/model/naive_bayes.yaml:alpha=0.1"],
+    "logreg-c2": ["conf/model/logreg.yaml:C=2.0"],            # older value
+    "nb-alpha1": ["conf/model/naive_bayes.yaml:alpha=1.0"],   # older value
     "nb-alpha05": ["conf/model/naive_bayes.yaml:alpha=0.5"],
     "prep-stem": ["conf/preprocessing/classic.yaml:method=stem"],
     "prep-none": ["conf/preprocessing/classic.yaml:method=none"],
     "tfidf-unigram": ["conf/features/tfidf.yaml:ngram_max=1"],
-    "lstm-units32": ["conf/model/lstm.yaml:units=32"],
+    "lstm-units64": ["conf/model/lstm.yaml:units=64"],        # larger LSTM
     "lstm-lr001": ["conf/model/lstm.yaml:learning_rate=0.001"],
 }
 
