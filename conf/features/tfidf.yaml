@@ -1,6 +1,6 @@
 ngram_min: 1          #use single words
 ngram_max: 2          #and pairs of words
-min_df: 1             #ignore terms seen in fewer articles than this
-max_features: null    #no limit
+min_df: 1             
+max_features: null    
 sublinear_tf: true    
 norm: l2              

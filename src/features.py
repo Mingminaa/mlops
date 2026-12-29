@@ -34,7 +34,7 @@ def main(cfg):
 
     out = Path(cfg.paths.features)
     out.mkdir(parents=True, exist_ok=True)
-    sparse.save_npz(out / "x_train.npz", x_train)   #keeps only non zero values
+    sparse.save_npz(out / "x_train.npz", x_train) 
     sparse.save_npz(out / "x_test.npz", x_test)
     joblib.dump(counter, out / "counter.joblib")
     joblib.dump(tfidf, out / "tfidf.joblib")

@@ -23,7 +23,6 @@ def main(cfg):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     labels = list(cfg.data.labels)
     df = pd.read_csv(cfg.data.raw)      
-    #same seed and size as the pipeline.
     train, test = train_test_split(df, test_size=cfg.test_size, random_state=cfg.seed)
 
     tokenizer = AutoTokenizer.from_pretrained(SETTINGS["checkpoint"])

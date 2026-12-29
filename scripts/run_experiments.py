@@ -19,8 +19,6 @@ def run(*command):
     print("$", " ".join(command), flush=True)
     subprocess.run(command, check=True)      #stop at the first failure
 
-
-#restoring the workspace would overwrite uncommitted changes.
 if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
                   capture_output=True, text=True, check=True).stdout.strip():
     sys.exit("Commit your changes first.")

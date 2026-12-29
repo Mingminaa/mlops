@@ -1,4 +1,3 @@
-"""Refuse bad data before anything is trained (Pandera)."""
 import sys
 
 import hydra
@@ -11,7 +10,7 @@ from common import write_json
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg):
     df = pd.read_csv(cfg.data.raw, encoding="utf-8")
-    #list of rules the raw data must respect.
+    #list of rules
     schema = pa.DataFrameSchema(
         {
             cfg.data.label_column: pa.Column(
@@ -22,13 +21,13 @@ def main(cfg):
     )
     report_path = f"{cfg.paths.reports}/validation_report.json"
     try:
-        schema.validate(df, lazy=True)      #lazy=True collects all errors
+        schema.validate(df, lazy=True)      
     except pa.errors.SchemaErrors as error:
         failures = error.failure_cases[["column", "check", "failure_case", "index"]]
         write_json(report_path, {"valid": False, "rows": len(df),
                                  "failures": failures.astype(str).to_dict("records")})
         print(failures.to_string(index=False))
-        sys.exit(1)       #dvc stops the pipeline if a command fails.
+        sys.exit(1)      
     write_json(report_path, {"valid": True, "rows": len(df), "failures": []})
     print(f"Data valid ({len(df)} rows)")
 

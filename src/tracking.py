@@ -1,4 +1,3 @@
-"""MLflow setup and the link between a run, its code and its data."""
 import hashlib
 import os
 import subprocess
@@ -24,7 +23,6 @@ def setup_mlflow(cfg):
 
 
 def _git(*args):
-    """Run a git command and return its text, or None if it fails."""
     try:
         return subprocess.run(["git", *args], capture_output=True, text=True,
                               check=True).stdout.strip()
@@ -33,7 +31,6 @@ def _git(*args):
 
 
 def run_tags(cfg):
-    """Tags that let anyone find the exact code and data of a run."""
     #"dirty" means that code or settings were changed but not committed.
     changes = _git("status", "--porcelain", "--", "src", "conf", "dvc.yaml", cfg.data.dvc_file)
     dvc_file = Path(cfg.data.dvc_file)
@@ -43,6 +40,6 @@ def run_tags(cfg):
     return {
         "git_commit": _git("rev-parse", "HEAD") or "unknown",
         "git_dirty": str(bool(changes)).lower(),
-        "data_md5": recorded,                                   #from the .dvc file
+        "data_md5": recorded,                                   
         "data_matches_dvc_file": str(recorded == actual).lower(),
     }

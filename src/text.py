@@ -1,4 +1,3 @@
-"""Text cleaning. One function, driven entirely by conf/preprocessing/*.yaml."""
 import re
 
 import nltk
@@ -15,9 +14,7 @@ def ensure_nltk_data():
 
 
 def build_cleaner(prep):
-    """Return a function that cleans one article according to `prep`."""
     ensure_nltk_data()
-    #remove stop words unless they're in keep_words.
     stop = set(stopwords.words("english")) - set(prep.keep_words) if prep.remove_stopwords else set()
     pattern = re.compile(r"\w+" if prep.keep_digits else r"[a-z]+")
 

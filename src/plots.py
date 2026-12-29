@@ -21,7 +21,6 @@ def confusion_png(actual, predicted, labels, title, path):
 
 
 def wordclouds(train, labels, folder, max_words, seed):
-    """One picture per topic, where frequent words are drawn larger."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for label in labels:

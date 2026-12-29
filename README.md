@@ -32,50 +32,6 @@ Requirements: Python 3.12, Git, and internet access on the first run (NLTK word 
 After `dvc pull` the outputs already match, so `dvc repro` reports that nothing
 changed. To train again and record new MLflow runs, use `dvc repro --force`.
 
-## Common commands
-
-    dvc dag                                         # graph of the stages
-    dvc metrics show                                # scores of the current models
-    dvc metrics diff data-v1                        # compare with data version 1
-    dvc plots show                                  # confusion matrices (HTML)
-    dvc exp show -A                                 # table of all experiments
-    python scripts/run_experiments.py               # rerun all experiments
-    python src/train.py model=logreg model.C=2      # one manual run
-    python src/train.py --multirun model=logreg model.C=0.5,2,10   # sweep
-
-Manual runs read the data already prepared by `dvc repro`. They record to
-MLflow and save the model in `outputs/` or `multirun/`, never in `models/`.
-To change preprocessing or TF-IDF, use `dvc exp run -S`.
-
-## How Hydra and DVC are connected
-
-Each script reads its settings through Hydra from `conf/`. In `dvc.yaml` each
-stage lists the same YAML files (or keys) under `params`. DVC records their
-values in `dvc.lock` and reruns a stage only when one of them changes. For
-example, changing `conf/model/lstm.yaml` reruns `train@lstm`, `evaluate` and,
-if the metrics change, `quality_gate`.
-
-## Data versions
-
-| Git tag  | Content                                   |
-|----------|-------------------------------------------|
-| data-v1  | original data, 2225 rows (also `baseline`) |
-| data-v2  | duplicated texts removed, 2126 rows        |
-
-    git checkout data-v1 && dvc checkout     # go back to version 1
-    git checkout main && dvc checkout        # return
-
-## Trace a run back to its code and data
-
-Every run has the tags `git_commit`, `git_dirty` and `data_md5`.
-
-    git checkout <git_commit>
-    dvc pull            # or dvc checkout
-    dvc repro --force
-
-`data_md5` equals the `md5` field of `data/raw/bbc-text.csv.dvc` at that commit.
-If `git_dirty` is true the run used uncommitted changes (for instance an
-experiment); its exact settings are in the run artifact folder `hydra/`.
 
 ## BERT
 

@@ -15,4 +15,4 @@ def predict(model_dir, texts, labels):
     model = keras.models.load_model(model_dir / "model.keras")
     probabilities = model.predict(
         encode(texts, saved["vocabulary"], saved["max_len"]), verbose=0)
-    return [labels[i] for i in probabilities.argmax(axis=1)]  #most probable topic
+    return [labels[i] for i in probabilities.argmax(axis=1)] 

@@ -16,8 +16,8 @@ def main(cfg):
     df = pd.read_csv(cfg.data.raw, encoding="utf-8")
     clean = build_cleaner(cfg.preprocessing)
     data = pd.DataFrame({
-        "text": df[cfg.data.text_column].map(clean),   #cleaned article
-        "label": df[cfg.data.label_column],            #its topic
+        "text": df[cfg.data.text_column].map(clean),  
+        "label": df[cfg.data.label_column],            
     })
     train, test = train_test_split(data, test_size=cfg.test_size, random_state=cfg.seed)
 

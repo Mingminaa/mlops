@@ -32,13 +32,11 @@ def train_lstm(texts, targets, n_classes, params, seed):
         #word number => vector learned during training.
         layers.Embedding(params["vocab_size"], params["emb_dim"], mask_zero=True),
         layers.SpatialDropout1D(params["spatial_dropout"]),
-        #the LSTM reads the article in order, once forwards and once backwards.
         layers.Bidirectional(layers.LSTM(params["units"],
                                          recurrent_dropout=params["recurrent_dropout"])),
         layers.Dropout(params["dropout"]),
         layers.Dense(params["dense_units"], activation="relu"),
         layers.Dropout(params["dropout"]),
-        #one probability per topic.
         layers.Dense(n_classes, activation="softmax"),
     ])
     model.compile(optimizer=keras.optimizers.Adam(params["learning_rate"]),
