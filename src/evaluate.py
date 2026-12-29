@@ -1,4 +1,4 @@
-"""Stage 5. Score every pipeline model on the test set."""
+"""Evaluate every pipeline model on the test set."""
 from pathlib import Path
 
 import hydra
@@ -9,7 +9,7 @@ from common import load_split, write_json
 from model_io import predict
 from plots import confusion_png, wordclouds
 
-# Model name and the prepared dataset it reads.
+#model name and the prepared dataset.
 MODELS = {"logreg": "classic", "naive_bayes": "classic", "lstm": "lstm"}
 
 

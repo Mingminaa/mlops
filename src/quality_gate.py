@@ -1,8 +1,6 @@
-"""Stage 6. Fail the pipeline when the best model is below the threshold."""
+"""Fail the pipeline when the best model is below the threshold."""
 import sys
-
 import hydra
-
 from common import read_json, write_json
 
 

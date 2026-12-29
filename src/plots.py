@@ -2,14 +2,13 @@
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")          # draw into files, no window needed
+matplotlib.use("Agg")          
 import matplotlib.pyplot as plt
 from sklearn.metrics import ConfusionMatrixDisplay
 from wordcloud import WordCloud
 
 
 def confusion_png(actual, predicted, labels, title, path):
-    """A table of true topic (rows) against predicted topic (columns)."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(7, 6))
     ConfusionMatrixDisplay.from_predictions(
@@ -18,7 +17,7 @@ def confusion_png(actual, predicted, labels, title, path):
     ax.set_title(title)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
-    plt.close(fig)             # free the memory
+    plt.close(fig)            
 
 
 def wordclouds(train, labels, folder, max_words, seed):

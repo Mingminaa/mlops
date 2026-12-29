@@ -1,4 +1,4 @@
-"""Stage 4. Train ONE model, chosen with model=..., and record it in MLflow."""
+"""Train ONE model, chosen with model=..., and record it in MLflow."""
 import json
 from pathlib import Path
 
@@ -41,7 +41,7 @@ def train_sklearn(cfg, train, model_dir):
     fresh = Pipeline([("counter", counter), ("tfidf", tfidf), ("model", classifier)])
     scores = cross_val_score(fresh, train["text"], train["label"], cv=cfg.cv_folds)
 
-    # Save vectorizer and classifier together, so the model accepts text.
+    #save vectorizer and classifier together, so the model accepts text.
     pipeline = Pipeline([("counter", joblib.load(features / "counter.joblib")),
                          ("tfidf", joblib.load(features / "tfidf.joblib")),
                          ("model", classifier)])
@@ -51,16 +51,16 @@ def train_sklearn(cfg, train, model_dir):
 
 def train_keras(cfg, train, model_dir):
     """Train the LSTM. Return extra metrics."""
-    from lstm import train_lstm          # imported here because it is slow to load
+    from lstm import train_lstm          
     labels = list(cfg.data.labels)
     params = OmegaConf.to_container(cfg.model)
-    targets = train["label"].map(labels.index).to_numpy()     # topic name to number
+    targets = train["label"].map(labels.index).to_numpy()     #topic name to number
     model, vocabulary, history = train_lstm(
         train["text"].to_numpy(), targets, len(labels), params, cfg.seed)
     model.save(model_dir / "model.keras")
     write_json(model_dir / "vocabulary.json",
                {"vocabulary": vocabulary, "max_len": cfg.model.max_len})
-    for name, values in history.items():          # one curve per quantity in MLflow
+    for name, values in history.items():          #one curve per quantity in MLflow
         for epoch, value in enumerate(values, start=1):
             mlflow.log_metric(f"epoch_{name}", value, step=epoch)
     return {"val_accuracy": float(max(history["val_accuracy"])),
@@ -72,8 +72,8 @@ def main(cfg):
     set_seed(cfg.seed)
     labels = list(cfg.data.labels)
     name = cfg.model.name
-    run_dir = Path(HydraConfig.get().runtime.output_dir)      # folder made by Hydra
-    # Inside the DVC pipeline the model goes to models/, otherwise to the run folder.
+    run_dir = Path(HydraConfig.get().runtime.output_dir)      
+    #inside the DVC pipeline the model goes to models/, otherwise to the run folder.
     base = Path(cfg.paths.models) if cfg.save_to_pipeline else run_dir / "model"
     model_dir = base / name
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -105,7 +105,6 @@ def main(cfg):
         metrics["macro_f1"] = float(f1_score(test["label"], predicted, average="macro"))
         mlflow.log_metrics(metrics)
 
-        # Artifacts are files attached to the run.
         confusion_png(test["label"], predicted, labels, name, run_dir / "confusion_matrix.png")
         wordclouds(train, labels, run_dir / "wordclouds", cfg.wordcloud.max_words, cfg.seed)
         report = classification_report(test["label"], predicted, output_dict=True)
@@ -113,7 +112,7 @@ def main(cfg):
         mlflow.log_artifact(str(run_dir / "confusion_matrix.png"))
         mlflow.log_artifact(str(run_dir / "classification_report.json"))
         mlflow.log_artifacts(str(run_dir / "wordclouds"), "wordclouds")
-        mlflow.log_artifacts(str(run_dir / ".hydra"), "hydra")   # resolved configuration
+        mlflow.log_artifacts(str(run_dir / ".hydra"), "hydra")   
         mlflow.log_artifacts(str(model_dir), "model")
         print(f"{name}: " + ", ".join(f"{k}={v:.4f}" for k, v in metrics.items()))
 

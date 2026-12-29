@@ -10,7 +10,6 @@ import yaml
 
 
 def setup_mlflow(cfg):
-    """Use the MLflow server if it answers, otherwise a local database file."""
     uri = os.environ.get("MLFLOW_TRACKING_URI", cfg.mlflow.tracking_uri)
     if uri.startswith("http"):
         try:
@@ -18,7 +17,6 @@ def setup_mlflow(cfg):
         except OSError:
             print(f"MLflow server {uri} not reachable, using {cfg.mlflow.fallback_uri}")
             uri = cfg.mlflow.fallback_uri
-    # Some MLflow versions also read this variable, so keep it consistent.
     os.environ["MLFLOW_TRACKING_URI"] = uri
     mlflow.set_tracking_uri(uri)
     mlflow.set_experiment(cfg.mlflow.experiment)
@@ -36,7 +34,7 @@ def _git(*args):
 
 def run_tags(cfg):
     """Tags that let anyone find the exact code and data of a run."""
-    # "dirty" means that code or settings were changed but not committed.
+    #"dirty" means that code or settings were changed but not committed.
     changes = _git("status", "--porcelain", "--", "src", "conf", "dvc.yaml", cfg.data.dvc_file)
     dvc_file = Path(cfg.data.dvc_file)
     recorded = (yaml.safe_load(dvc_file.read_text())["outs"][0]["md5"]
@@ -45,6 +43,6 @@ def run_tags(cfg):
     return {
         "git_commit": _git("rev-parse", "HEAD") or "unknown",
         "git_dirty": str(bool(changes)).lower(),
-        "data_md5": recorded,                                   # from the .dvc file
+        "data_md5": recorded,                                   #from the .dvc file
         "data_matches_dvc_file": str(recorded == actual).lower(),
     }

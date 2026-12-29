@@ -1,5 +1,4 @@
-# Hyperparameters of the original Main_DL.py. Very slow without a GPU.
-# Run with:  python src/train.py model=lstm_reference
+#original LSTM. It is the reference for the reduced LSTM.
 name: lstm_reference
 type: keras
 data: lstm

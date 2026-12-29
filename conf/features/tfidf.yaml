@@ -1,8 +1,6 @@
-# TF-IDF turns each article into numbers. A word weighs more when it is
-# frequent in this article and rare in the other articles.
-ngram_min: 1          # use single words ...
-ngram_max: 2          # ... and pairs of words
-min_df: 1             # ignore terms seen in fewer articles than this
-max_features: null    # null means no limit
-sublinear_tf: true    # use 1 + log(count)
-norm: l2              # give every article vector the same length
+ngram_min: 1          #use single words
+ngram_max: 2          #and pairs of words
+min_df: 1             #ignore terms seen in fewer articles than this
+max_features: null    #no limit
+sublinear_tf: true    
+norm: l2              

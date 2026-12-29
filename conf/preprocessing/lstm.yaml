@@ -1,7 +1,7 @@
-# Text cleaning for the LSTM (same rules as Main_DL.py).
+#text cleaning for the LSTM.
 name: lstm
-method: stem             # lemmatize | stem | none
+method: stem             
 remove_stopwords: true
-keep_digits: false       # letters only
+keep_digits: false       
 min_word_length: 1
 keep_words: [my, "haven't", "aren't", can, "no", why, through, herself, she, he, himself, you, "you're", myself, not, here, some, do, does, did, will, "don't", "doesn't", "didn't", "won't", should, "should've", "couldn't", "mightn't", "mustn't", "shouldn't", "hadn't", "wasn't", "wouldn't"]

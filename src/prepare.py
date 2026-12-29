@@ -1,4 +1,4 @@
-"""Stage 2. Clean the text and split it into a train set and a test set."""
+"""Clean the text and split it into a train set and a test set."""
 from pathlib import Path
 
 import hydra
@@ -16,18 +16,16 @@ def main(cfg):
     df = pd.read_csv(cfg.data.raw, encoding="utf-8")
     clean = build_cleaner(cfg.preprocessing)
     data = pd.DataFrame({
-        "text": df[cfg.data.text_column].map(clean),   # cleaned article
-        "label": df[cfg.data.label_column],            # its topic
+        "text": df[cfg.data.text_column].map(clean),   #cleaned article
+        "label": df[cfg.data.label_column],            #its topic
     })
-    # The test set is put aside and never used during training.
-    # The same seed gives the same split for every preprocessing profile.
     train, test = train_test_split(data, test_size=cfg.test_size, random_state=cfg.seed)
 
     out = Path(cfg.paths.prepared) / cfg.preprocessing.name
     out.mkdir(parents=True, exist_ok=True)
     train.to_csv(out / "train.csv", index=False)
     test.to_csv(out / "test.csv", index=False)
-    # Record which rules produced these files, so training can log them.
+    #record which rules produced these files, so training can log them.
     write_json(out / "info.json", {
         "method": cfg.preprocessing.method,
         "remove_stopwords": cfg.preprocessing.remove_stopwords,

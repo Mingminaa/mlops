@@ -1,4 +1,4 @@
 name: naive_bayes
 type: sklearn
 data: classic
-alpha: 0.1            # smoothing, chosen by cross validation (reference used 1)
+alpha: 0.1            

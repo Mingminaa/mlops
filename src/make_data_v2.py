@@ -1,8 +1,4 @@
-"""Create data version 2 by removing duplicated texts from version 1.
-
-A duplicated article can sit in both train and test, so the model is scored on
-an article it has already seen. Run once, then: dvc add data/raw/bbc-text.csv
-"""
+"""Create data version 2 by removing duplicated texts from version 1."""
 import hydra
 import pandas as pd
 

@@ -4,8 +4,6 @@ Classifies news articles into business, entertainment, politics, sport or tech.
 Git versions the code, Hydra holds the settings, DVC versions the data and runs
 the pipeline, MLflow records the runs and Pandera checks the data.
 
-New to these tools? Read `docs/GUIDE.md` first.
-
 ## Rebuild everything
 
 Requirements: Python 3.12, Git, and internet access on the first run (NLTK word lists).
@@ -81,8 +79,7 @@ experiment); its exact settings are in the run artifact folder `hydra/`.
 
 ## BERT
 
-Run once outside the pipeline with `src/train_bert.py` (see the file header).
-**This script has not been executed yet**, so no BERT result is reported.
+Run once outside the pipeline with `src/train_bert.py`.It was run on Google Colab on data version 2 and reached 96.99% test accuracy and 96.96% macro F1. Its scores are recorded in MLflow, and the confusion matrix is in `docs/confusion_bert.png`. The BERT model itself is not stored.
 
 ## Layout
 

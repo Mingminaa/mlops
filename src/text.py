@@ -7,25 +7,23 @@ from nltk.stem import SnowballStemmer, WordNetLemmatizer
 
 
 def ensure_nltk_data():
-    """Download the word lists NLTK needs, only if they are missing."""
     for name, location in [("stopwords", "corpora/stopwords"), ("wordnet", "corpora/wordnet.zip")]:
         try:
-            nltk.data.find(location)                 # already installed?
+            nltk.data.find(location)                 
         except LookupError:
-            nltk.download(name, quiet=True)          # no, fetch it once
+            nltk.download(name, quiet=True)          
 
 
 def build_cleaner(prep):
     """Return a function that cleans one article according to `prep`."""
     ensure_nltk_data()
-    # A stop word is removed unless it appears in the keep_words list.
+    #remove stop words unless they're in keep_words.
     stop = set(stopwords.words("english")) - set(prep.keep_words) if prep.remove_stopwords else set()
-    # \w+ matches letters and digits, [a-z]+ matches letters only.
     pattern = re.compile(r"\w+" if prep.keep_digits else r"[a-z]+")
 
-    if prep.method == "lemmatize":       # "companies" becomes "company"
+    if prep.method == "lemmatize":       #"companies" becomes "company"
         normalise = WordNetLemmatizer().lemmatize
-    elif prep.method == "stem":          # "running" becomes "run", cruder but faster
+    elif prep.method == "stem":          #"running" becomes "run", cruder but faster
         normalise = SnowballStemmer("english").stem
     elif prep.method == "none":
         normalise = lambda word: word
@@ -33,8 +31,8 @@ def build_cleaner(prep):
         raise ValueError(f"Unknown preprocessing method: {prep.method}")
 
     def clean(text):
-        words = pattern.findall(text.lower())                 # split into words
+        words = pattern.findall(text.lower())                 #split into words
         words = [w for w in words if w not in stop and len(w) >= prep.min_word_length]
-        return " ".join(normalise(w) for w in words)          # back to one string
+        return " ".join(normalise(w) for w in words)          #back to one string
 
     return clean
